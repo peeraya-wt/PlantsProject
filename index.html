@@ -1,0 +1,1091 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#d982a2">
+<title>Plant Cloud | Botanical Collection</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --pink: #d982a2;
+  --pink-dark: #c96f91;
+  --pink-light: #fce5ed;
+  --cream: #fff8fa;
+  --text: #57434c;
+  --muted: #a38d96;
+  --border: #f2dce5;
+  --white: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Kanit', sans-serif;
+  background: var(--cream);
+  color: var(--text);
+}
+
+button, input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* NAVBAR */
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(255,248,250,.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--pink-light);
+  border-radius: 14px;
+  font-size: 25px;
+}
+
+.brand h1 {
+  font-size: 21px;
+  color: var(--pink-dark);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.brand p {
+  font-size: 10px;
+  color: var(--muted);
+  margin: 3px 0 0;
+  letter-spacing: 1px;
+}
+
+.admin-button {
+  text-decoration: none;
+  color: white;
+  background: var(--pink);
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-size: 13px;
+  transition: .2s;
+}
+
+.admin-button:hover {
+  background: var(--pink-dark);
+  transform: translateY(-2px);
+}
+
+/* HERO */
+
+.hero {
+  background:
+    radial-gradient(circle at 15% 20%, #f8d4e0 0, transparent 35%),
+    radial-gradient(circle at 90% 80%, #f5e4dc 0, transparent 35%),
+    #fff0f5;
+  padding: 65px 24px;
+}
+
+.hero-container {
+  max-width: 1200px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+}
+
+.hero-content {
+  max-width: 650px;
+}
+
+.hero-tag {
+  display: inline-block;
+  background: white;
+  color: var(--pink-dark);
+  padding: 7px 14px;
+  border-radius: 30px;
+  font-size: 12px;
+  margin-bottom: 15px;
+}
+
+.hero h2 {
+  font-size: clamp(28px, 5vw, 43px);
+  line-height: 1.4;
+  color: #a94e70;
+  margin: 0 0 12px;
+}
+
+.hero p {
+  font-size: 15px;
+  line-height: 1.9;
+  color: #9d7182;
+  margin: 0;
+}
+
+.hero-decoration {
+  font-size: 105px;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+/* MAIN */
+
+.container {
+  max-width: 1200px;
+  margin: auto;
+  padding: 45px 24px 70px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.section-heading h2 {
+  font-size: 25px;
+  color: var(--pink-dark);
+  margin: 0 0 5px;
+}
+
+.section-heading p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+/* SEARCH */
+
+.search-box {
+  position: relative;
+  width: 330px;
+  max-width: 100%;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 13px 17px 13px 43px;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  outline: none;
+  background: white;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.search-box input:focus {
+  border-color: #e69bb5;
+  box-shadow: 0 0 0 3px rgba(230,155,181,.12);
+}
+
+.search-icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+}
+
+/* RESULT */
+
+.result-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* PLANT GRID */
+
+.plant-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 22px;
+}
+
+.plant-card {
+  min-width: 0;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  overflow: hidden;
+  transition: .25s;
+}
+
+.plant-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px rgba(201,111,145,.13);
+}
+
+.plant-image {
+  height: 220px;
+  background: linear-gradient(135deg,#fce5ed,#fff0f5);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+.plant-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: .3s;
+}
+
+.plant-card:hover .plant-image img {
+  transform: scale(1.04);
+}
+
+.image-placeholder {
+  font-size: 65px;
+  opacity: .7;
+}
+
+.plant-info {
+  padding: 19px;
+}
+
+.plant-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.plant-code {
+  background: var(--pink-light);
+  color: #b85e80;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+}
+
+.photo-count {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.plant-name {
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--text);
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+}
+
+.scientific-name {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--muted);
+  margin: 0 0 15px;
+  overflow-wrap: anywhere;
+}
+
+.plant-location {
+  border-top: 1px solid #f7eaf0;
+  padding-top: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+/* STATE */
+
+.state {
+  grid-column: 1/-1;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 55px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.state-icon {
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.retry-button {
+  margin-top: 15px;
+  padding: 9px 17px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--pink-light);
+  color: var(--pink-dark);
+}
+
+/* FOOTER */
+
+.footer {
+  background: #fce5ed;
+  text-align: center;
+  padding: 28px 20px;
+  color: #a66e83;
+  font-size: 12px;
+  line-height: 2;
+}
+
+.footer strong {
+  color: var(--pink-dark);
+}
+
+
+/* IMAGE GALLERY */
+
+.plant-image {
+  cursor: pointer;
+  position: relative;
+}
+
+.plant-image::after {
+  content: "🔍 คลิกเพื่อดูรูป";
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: rgba(255,255,255,.9);
+  color: var(--pink-dark);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  opacity: 0;
+  transition: .2s;
+}
+
+.plant-image:hover::after {
+  opacity: 1;
+}
+
+.gallery-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(35, 20, 28, .92);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.gallery-overlay.active {
+  display: flex;
+}
+
+.gallery-content {
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  position: relative;
+}
+
+.gallery-title {
+  color: white;
+  font-size: 17px;
+  text-align: center;
+}
+
+.gallery-main {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+
+.gallery-main img {
+  max-width: 100%;
+  width: auto;
+  height: auto;
+  max-height: 65vh;
+  object-fit: contain;
+  border-radius: 12px;
+  background: white;
+}
+
+.gallery-close,
+.gallery-arrow {
+  border: none;
+  color: white;
+  background: rgba(255,255,255,.18);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition: .2s;
+}
+
+.gallery-close:hover,
+.gallery-arrow:hover {
+  background: var(--pink);
+}
+
+.gallery-close {
+  position: absolute;
+  right: 0;
+  top: -45px;
+  width: 38px;
+  height: 38px;
+  font-size: 25px;
+}
+
+.gallery-arrow {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  font-size: 22px;
+}
+
+.gallery-counter {
+  color: white;
+  font-size: 13px;
+}
+
+.gallery-thumbnails {
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 5px;
+}
+
+.gallery-thumb {
+  width: 65px;
+  height: 65px;
+  flex-shrink: 0;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  overflow: hidden;
+  padding: 0;
+  background: white;
+  opacity: .6;
+}
+
+.gallery-thumb.active {
+  border-color: #f6b2ca;
+  opacity: 1;
+}
+
+.gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media(max-width:650px) {
+  .gallery-overlay {
+    padding: 12px;
+  }
+
+  .gallery-main {
+    gap: 7px;
+  }
+
+  .gallery-arrow {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+
+  .gallery-main img {
+    max-height: 55vh;
+  }
+
+  .gallery-thumb {
+    width: 55px;
+    height: 55px;
+  }
+}
+
+/* RESPONSIVE */
+
+@media(max-width:900px) {
+  .plant-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:650px) {
+  .nav-container {
+    padding: 12px 16px;
+  }
+
+  .brand h1 {
+    font-size: 18px;
+  }
+
+  .admin-button {
+    padding: 9px 12px;
+    font-size: 11px;
+  }
+
+  .hero {
+    padding: 45px 20px;
+  }
+
+  .hero-decoration {
+    font-size: 65px;
+  }
+
+  .hero p {
+    font-size: 13px;
+  }
+
+  .container {
+    padding: 35px 16px 55px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .search-box {
+    width: 100%;
+  }
+
+  .plant-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .plant-image {
+    height: 240px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="nav-container">
+
+    <div class="brand">
+      <div class="brand-icon">🌸</div>
+      <div>
+        <h1>Plant Cloud</h1>
+        <p>BOTANICAL COLLECTION</p>
+      </div>
+    </div>
+
+    <a href="admin.html" class="admin-button">
+      🔐 เข้าสู่ระบบผู้ดูแล
+    </a>
+
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-container">
+
+    <div class="hero-content">
+      <span class="hero-tag">🌿 BOTANICAL COLLECTION</span>
+
+      <h2>ค้นพบความงดงาม<br>ของโลกพรรณไม้ 🌷</h2>
+
+      <p>
+        แหล่งรวบรวมข้อมูลพรรณไม้ที่ช่วยให้คุณค้นหา
+        เรียนรู้ และทำความรู้จักกับพืชพรรณต่าง ๆ
+        ได้อย่างสะดวกในที่เดียว
+      </p>
+    </div>
+
+    <div class="hero-decoration">🪴</div>
+
+  </div>
+</section>
+
+<!-- PLANT COLLECTION -->
+<main class="container">
+
+  <div class="section-heading">
+    <div>
+      <h2>🌱 คอลเลกชันพรรณไม้</h2>
+      <p>สำรวจข้อมูลพรรณไม้ทั้งหมดใน Plant Cloud</p>
+    </div>
+
+    <label class="search-box">
+      <span class="search-icon">🔎</span>
+      <input
+        type="search"
+        id="searchInput"
+        placeholder="ค้นหาชื่อ รหัส หรือสถานที่..."
+      >
+    </label>
+  </div>
+
+  <div class="result-bar">
+    <span id="resultCount">กำลังโหลดข้อมูล...</span>
+    <span>🌸 Plant Collection</span>
+  </div>
+
+  <div class="plant-grid" id="plantList">
+    <div class="state">
+      <div class="state-icon">🌱</div>
+      กำลังโหลดข้อมูลพรรณไม้...
+    </div>
+  </div>
+
+</main>
+
+
+<!-- IMAGE GALLERY MODAL -->
+<div class="gallery-overlay" id="galleryOverlay">
+
+  <div class="gallery-content">
+
+    <button class="gallery-close" id="galleryClose" aria-label="ปิด">
+      ×
+    </button>
+
+    <div class="gallery-title" id="galleryTitle">
+      รูปภาพพรรณไม้
+    </div>
+
+    <div class="gallery-main">
+
+      <button class="gallery-arrow" id="galleryPrev" aria-label="รูปก่อนหน้า">
+        ‹
+      </button>
+
+      <img id="galleryImage" src="" alt="รูปภาพพรรณไม้">
+
+      <button class="gallery-arrow" id="galleryNext" aria-label="รูปถัดไป">
+        ›
+      </button>
+
+    </div>
+
+    <div class="gallery-counter" id="galleryCounter">
+      1 / 1
+    </div>
+
+    <div class="gallery-thumbnails" id="galleryThumbnails"></div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <strong>🌸 Plant Cloud</strong>
+  <br>
+  Botanical Collection Management
+  <br>
+  © 2026 Plant Cloud. All rights reserved.
+</footer>
+
+<script>
+/* SUPABASE CONFIGURATION */
+
+const SUPABASE_URL = 'https://dplmzfsiurmrabypmfai.supabase.co';
+
+const SUPABASE_KEY = 'sb_publishable_v8aJu4FiL4lOTI_RbknNlw_W1tYzlUe';
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+/* ELEMENTS */
+
+const plantList = document.getElementById('plantList');
+const searchInput = document.getElementById('searchInput');
+const resultCount = document.getElementById('resultCount');
+
+let plants = [];
+
+/* IMAGE GALLERY ELEMENTS */
+
+const galleryOverlay = document.getElementById('galleryOverlay');
+const galleryImage = document.getElementById('galleryImage');
+const galleryTitle = document.getElementById('galleryTitle');
+const galleryCounter = document.getElementById('galleryCounter');
+const galleryThumbnails = document.getElementById('galleryThumbnails');
+
+let galleryPhotos = [];
+let galleryIndex = 0;
+
+/* OPEN GALLERY */
+
+function openGallery(photos, index, plantName) {
+
+  galleryPhotos = photos;
+  galleryIndex = index;
+
+  galleryTitle.textContent = plantName || 'รูปภาพพรรณไม้';
+
+  renderGallery();
+
+  galleryOverlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+/* SHOW IMAGE */
+
+function renderGallery() {
+
+  if (!galleryPhotos.length) return;
+
+  galleryImage.src = galleryPhotos[galleryIndex];
+
+  galleryCounter.textContent =
+    `${galleryIndex + 1} / ${galleryPhotos.length}`;
+
+  galleryThumbnails.replaceChildren();
+
+  galleryPhotos.forEach((photo, index) => {
+
+    const button = document.createElement('button');
+    button.className = 'gallery-thumb';
+
+    if (index === galleryIndex) {
+      button.classList.add('active');
+    }
+
+    const img = document.createElement('img');
+    img.src = photo;
+    img.alt = `รูปที่ ${index + 1}`;
+    img.loading = 'lazy';
+
+    button.appendChild(img);
+
+    button.addEventListener('click', () => {
+      galleryIndex = index;
+      renderGallery();
+    });
+
+    galleryThumbnails.appendChild(button);
+  });
+}
+
+/* NEXT IMAGE */
+
+function nextGalleryImage() {
+
+  if (!galleryPhotos.length) return;
+
+  galleryIndex =
+    (galleryIndex + 1) % galleryPhotos.length;
+
+  renderGallery();
+}
+
+/* PREVIOUS IMAGE */
+
+function prevGalleryImage() {
+
+  if (!galleryPhotos.length) return;
+
+  galleryIndex =
+    (galleryIndex - 1 + galleryPhotos.length) % galleryPhotos.length;
+
+  renderGallery();
+}
+
+/* CLOSE GALLERY */
+
+function closeGallery() {
+
+  galleryOverlay.classList.remove('active');
+  document.body.style.overflow = '';
+
+  galleryImage.src = '';
+  galleryPhotos = [];
+}
+
+/* GALLERY EVENTS */
+
+document.getElementById('galleryClose')
+  .addEventListener('click', closeGallery);
+
+document.getElementById('galleryNext')
+  .addEventListener('click', nextGalleryImage);
+
+document.getElementById('galleryPrev')
+  .addEventListener('click', prevGalleryImage);
+
+galleryOverlay.addEventListener('click', event => {
+
+  if (event.target === galleryOverlay) {
+    closeGallery();
+  }
+});
+
+document.addEventListener('keydown', event => {
+
+  if (!galleryOverlay.classList.contains('active')) return;
+
+  if (event.key === 'Escape') closeGallery();
+  if (event.key === 'ArrowRight') nextGalleryImage();
+  if (event.key === 'ArrowLeft') prevGalleryImage();
+
+});
+
+
+/* LOAD PLANTS */
+
+async function loadPlants() {
+
+  plantList.innerHTML = `
+    <div class="state">
+      <div class="state-icon">🌱</div>
+      กำลังโหลดข้อมูลพรรณไม้...
+    </div>
+  `;
+
+  try {
+
+    const { data, error } = await db
+      .from('plants')
+      .select('plant_code, thai_name, scientific_name, location, image_urls')
+      .order('plant_code', { ascending: true });
+console.log('Supabase data:', data);
+console.log('Supabase error:', error);
+    if (error) throw error;
+
+    plants = data || [];
+
+    renderPlants();
+
+  } catch (error) {
+
+    console.error('Load plants error:', error);
+
+    resultCount.textContent = 'โหลดข้อมูลไม่สำเร็จ';
+
+    plantList.replaceChildren();
+
+    const state = document.createElement('div');
+    state.className = 'state';
+
+    const icon = document.createElement('div');
+    icon.className = 'state-icon';
+    icon.textContent = '⚠️';
+
+    const message = document.createElement('div');
+    message.textContent =
+      'ไม่สามารถโหลดข้อมูลพรรณไม้ได้: ' + error.message;
+
+    const retry = document.createElement('button');
+    retry.className = 'retry-button';
+    retry.textContent = 'ลองโหลดอีกครั้ง';
+    retry.addEventListener('click', loadPlants);
+
+    state.append(icon, message, retry);
+    plantList.appendChild(state);
+  }
+}
+
+/* RENDER PLANTS */
+
+function renderPlants() {
+
+  const keyword = searchInput.value.trim().toLowerCase();
+
+  const filtered = plants.filter(plant => {
+
+    const searchable = [
+      plant.plant_code,
+      plant.thai_name,
+      plant.scientific_name,
+      plant.location
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+
+    return searchable.includes(keyword);
+  });
+
+  resultCount.textContent =
+    `พบ ${filtered.length.toLocaleString('th-TH')} รายการ`;
+
+  plantList.replaceChildren();
+
+  if (filtered.length === 0) {
+
+    const state = document.createElement('div');
+    state.className = 'state';
+
+    const icon = document.createElement('div');
+    icon.className = 'state-icon';
+    icon.textContent = plants.length ? '🔎' : '🌱';
+
+    const message = document.createElement('div');
+    message.textContent = plants.length
+      ? 'ไม่พบพรรณไม้ที่ตรงกับคำค้นหา'
+      : 'ยังไม่มีข้อมูลพรรณไม้ในทะเบียน';
+
+    state.append(icon, message);
+    plantList.appendChild(state);
+
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+
+  filtered.forEach(plant => {
+
+    const card = document.createElement('article');
+    card.className = 'plant-card';
+
+    
+/* IMAGE */
+
+const imageArea = document.createElement('div');
+imageArea.className = 'plant-image';
+
+const photos = Array.isArray(plant.image_urls)
+  ? plant.image_urls.filter(url =>
+      typeof url === 'string' && url.trim()
+    )
+  : [];
+
+const firstImage = photos[0];
+
+if (firstImage) {
+
+  const img = document.createElement('img');
+
+  img.src = firstImage;
+  img.alt = plant.thai_name || 'พรรณไม้';
+  img.loading = 'lazy';
+
+  img.onerror = () => {
+    imageArea.replaceChildren();
+
+    const placeholder = document.createElement('div');
+    placeholder.className = 'image-placeholder';
+    placeholder.textContent = '🌿';
+
+    imageArea.appendChild(placeholder);
+  };
+
+  imageArea.appendChild(img);
+
+  imageArea.addEventListener('click', () => {
+    openGallery(photos, 0, plant.thai_name);
+  });
+
+} else {
+
+  const placeholder = document.createElement('div');
+  placeholder.className = 'image-placeholder';
+  placeholder.textContent = '🌿';
+
+  imageArea.appendChild(placeholder);
+}
+
+    /* INFORMATION */
+
+    const info = document.createElement('div');
+    info.className = 'plant-info';
+
+    const top = document.createElement('div');
+    top.className = 'plant-card-top';
+
+    const code = document.createElement('span');
+    code.className = 'plant-code';
+    code.textContent = plant.plant_code || 'ไม่มีรหัส';
+
+    const count = document.createElement('span');
+    count.className = 'photo-count';
+
+    count.textContent = photos.length
+      ? `🖼️ ${photos.length} รูป`
+      : 'ไม่มีรูปภาพ';
+
+    top.append(code, count);
+
+    const name = document.createElement('h3');
+    name.className = 'plant-name';
+    name.textContent = plant.thai_name || 'ไม่ระบุชื่อพรรณไม้';
+
+    const scientific = document.createElement('p');
+    scientific.className = 'scientific-name';
+    scientific.textContent =
+      plant.scientific_name || 'ไม่ระบุชื่อวิทยาศาสตร์';
+
+    const location = document.createElement('div');
+    location.className = 'plant-location';
+
+    const pin = document.createElement('span');
+    pin.textContent = '📍';
+
+    const place = document.createElement('span');
+    place.textContent = plant.location || 'ไม่ระบุสถานที่ปลูก';
+
+    location.append(pin, place);
+
+    info.append(top, name, scientific, location);
+
+    card.append(imageArea, info);
+
+    fragment.appendChild(card);
+  });
+
+  plantList.appendChild(fragment);
+}
+
+/* SEARCH */
+
+searchInput.addEventListener('input', renderPlants);
+
+/* INITIALIZE */
+
+loadPlants();
+
+</script>
+
+</body>
+</html>
